@@ -1,0 +1,53 @@
+* { margin:0; padding:0; box-sizing:border-box; }
+html,body { width:100%; height:100%; overflow:hidden; background:#000; font-family:'Press Start 2P', monospace; }
+canvas.game { position:fixed; inset:0; display:block; }
+/* прицел */
+#cross { position:fixed; left:50%; top:50%; width:22px; height:22px; transform:translate(-50%,-50%);
+pointer-events:none; mix-blend-mode:difference; display:none; z-index:5; }
+#cross::before, #cross::after { content:''; position:absolute; background:#fff; }
+#cross::before { left:0; top:10px; width:22px; height:2px; }
+#cross::after  { left:10px; top:0; width:2px; height:22px; }
+/* отладка */
+#dbg { position:fixed; top:8px; left:8px; font-size:8px; line-height:16px; color:#fff;
+text-shadow:1px 1px #000; background:rgba(0,0,0,.3); padding:6px 8px; display:none; z-index:5; }
+/* хотбар (показывается из UI при входе в игру) */
+#hotbar { position:fixed; bottom:10px; left:50%; transform:translateX(-50%); gap:2px;
+background:rgba(0,0,0,.45); padding:3px; border:2px solid rgba(255,255,255,.28); z-index:5; display:none; }
+.slot { width:46px; height:46px; border:2px solid rgba(0,0,0,.55); background:rgba(0,0,0,.25);
+cursor:pointer; position:relative; }
+.slot.sel { border-color:#fff; box-shadow:0 0 0 2px rgba(255,255,255,.85) inset; }
+.slot canvas { width:100%; height:100%; image-rendering:pixelated; }
+.slot .num { position:absolute; left:2px; top:1px; font-size:7px; color:#ddd; text-shadow:1px 1px #000; }
+#tip { position:fixed; bottom:70px; left:50%; transform:translateX(-50%); font-size:10px; color:#fff;
+text-shadow:2px 2px #000; opacity:0; transition:opacity .4s; pointer-events:none; z-index:6; }
+/* подводный оверлей — мягкий градиент вместо плоской заливки */
+#uw { position:fixed; inset:0; pointer-events:none; display:none; z-index:4;
+background:radial-gradient(ellipse at center, rgba(24,78,158,.20) 40%, rgba(8,38,86,.48) 100%); }
+/* инвентарь */
+#inv { position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); background:#c6c6c6;
+border:3px solid; border-color:#fff #555 #555 #fff; padding:14px; display:none; z-index:20;
+box-shadow:0 10px 40px rgba(0,0,0,.6); }
+#inv h2 { font-size:11px; color:#3d3d3d; margin-bottom:10px; }
+#invgrid { display:grid; grid-template-columns:repeat(5, 54px); gap:4px; }
+.islot { width:54px; height:54px; background:#8b8b8b; border:2px solid; border-color:#373737 #fff #fff #373737;
+cursor:pointer; display:flex; align-items:center; justify-content:center; }
+.islot:hover { background:#a0a8b4; }
+.islot canvas { width:44px; height:44px; image-rendering:pixelated; }
+#inv .hint { margin-top:10px; font-size:7px; color:#4a4a4a; line-height:14px; }
+/* меню / пауза */
+#menu { position:fixed; inset:0; z-index:30; display:flex; flex-direction:column; align-items:center;
+justify-content:center; image-rendering:pixelated; background-size:64px 64px; }
+#title { font-size:30px; color:#fff; text-shadow:4px 4px #1c1c1c; letter-spacing:2px; position:relative; }
+#subtitle { margin-top:12px; font-size:9px; color:#c9c9c9; text-shadow:2px 2px #000; }
+#splash { position:absolute; right:-70px; top:26px; transform:rotate(-14deg); color:#ffff55; font-size:10px;
+text-shadow:2px 2px #3f3f00; animation:pulse 1s infinite; }
+@keyframes pulse { 0%,100%{transform:rotate(-14deg) scale(1)} 50%{transform:rotate(-14deg) scale(1.09)} }
+.mcbtn { margin-top:26px; font-family:inherit; font-size:12px; color:#fff; text-shadow:2px 2px #3f3f3f;
+background:#6f6f6f; border:3px solid; border-color:#a8a8a8 #414141 #414141 #a8a8a8;
+padding:12px 46px; cursor:pointer; }
+.mcbtn:hover { background:#7f8caf; }
+#controls { margin-top:26px; font-size:8px; color:#d8d8d8; text-shadow:1px 1px #000; line-height:20px;
+background:rgba(0,0,0,.35); padding:14px 20px; border:2px solid rgba(255,255,255,.15); }
+#controls b { color:#ffff88; }
+#ver { position:fixed; left:10px; bottom:8px; font-size:8px; color:#aaa; text-shadow:1px 1px #000; z-index:31; }
+#cred { position:fixed; right:10px; bottom:8px; font-size:8px; color:#aaa; text-shadow:1px 1px #000; z-index:31; }

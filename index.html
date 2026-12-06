@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MineJS — клон Minecraft</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="cross"></div>
+<div id="dbg"></div>
+<div id="hotbar"></div>
+<div id="tip"></div>
+<div id="uw"></div>
+<div id="inv"><h2>Инвентарь</h2><div id="invgrid"></div>
+<div class="hint">Клик по блоку — положить в выбранный слот хотбара.<br>E или ESC — закрыть.</div></div>
+<div id="menu">
+<div id="title">MINEJS<span id="splash">Бесконечный мир!</span></div>
+<div id="subtitle">Клон Minecraft на чистом JavaScript + Three.js</div>
+<button class="mcbtn" id="playbtn">Играть</button>
+<div id="controls">
+<b>WASD</b> — движение &nbsp; <b>Мышь</b> — обзор<br>
+<b>ЛКМ</b> — ломать &nbsp; <b>ПКМ</b> — ставить блок<br>
+<b>Пробел</b> — прыжок / всплыть &nbsp; <b>Shift</b> — бег / вниз<br>
+<b>1–9 / колесо</b> — выбор блока &nbsp; <b>E</b> — инвентарь<br>
+<b>F</b> — полёт &nbsp; <b>[ ]</b> — дальность прорисовки &nbsp; <b>F3</b> — отладка
+</div>
+</div>
+<div id="ver">MineJS 1.1</div>
+<div id="cred">Three.js r160</div>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
