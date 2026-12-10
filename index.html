@@ -17,15 +17,33 @@
 <div id="inv"><h2>Инвентарь</h2><div id="invgrid"></div>
 <div class="hint">Клик по блоку — положить в выбранный слот хотбара.<br>E или ESC — закрыть.</div></div>
 <div id="menu">
-<div id="title">MINEJS<span id="splash">Бесконечный мир!</span></div>
+<div id="menu-main">
+<div id="title"><span id="titletext">MINEJS</span><span id="splash">Бесконечный мир!</span></div>
 <div id="subtitle">Клон Minecraft на чистом JavaScript + Three.js</div>
+<div id="menu-buttons">
 <button class="mcbtn" id="playbtn">Играть</button>
+<button class="mcbtn" id="settingsbtn">Настройки</button>
+</div>
+<div id="pausehint">ESC — продолжить</div>
 <div id="controls">
-<b>WASD</b> — движение &nbsp; <b>Мышь</b> — обзор<br>
+<b>WASD / стрелки</b> — движение &nbsp; <b>Мышь</b> — обзор<br>
 <b>ЛКМ</b> — ломать &nbsp; <b>ПКМ</b> — ставить блок<br>
 <b>Пробел</b> — прыжок / всплыть &nbsp; <b>Shift</b> — бег / вниз<br>
 <b>1–9 / колесо</b> — выбор блока &nbsp; <b>E</b> — инвентарь<br>
-<b>F</b> — полёт &nbsp; <b>[ ]</b> — дальность прорисовки &nbsp; <b>F3</b> — отладка
+<b>F</b> — полёт &nbsp; <b>F3</b> — отладка &nbsp; <b>ESC</b> — пауза
+</div>
+</div>
+<div id="menu-settings">
+<h2>НАСТРОЙКИ</h2>
+<div class="setrow">
+<label for="rd-range">Дальность прорисовки</label>
+<div class="setline">
+<input type="range" id="rd-range" min="4" max="10" step="1" value="6">
+<output id="rd-value" for="rd-range">6</output>
+</div>
+<div class="sethint">Больше — видно дальше, но ниже FPS.</div>
+</div>
+<button class="mcbtn" id="settingsback">Назад</button>
 </div>
 </div>
 <div id="cred">Three.js r187</div>

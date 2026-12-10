@@ -36,9 +36,10 @@ function drawDirt(c, r){
     return v;
   });
 }
-function grayTile(c, r, seed){
-  let v = new Float32Array(256); const rr = lcg(seed);
-  for(let i = 0; i < 256; i++) v[i] = rr();
+function drawStone(c, r){
+  // крупные сглаженные пятна — база рельефа
+  let v = new Float32Array(256);
+  for(let i = 0; i < 256; i++) v[i] = r();
   for(let p = 0; p < 2; p++){
     const w = new Float32Array(256);
     for(let y = 0; y < 16; y++) for(let x = 0; x < 16; x++){
@@ -49,9 +50,33 @@ function grayTile(c, r, seed){
     }
     v = w;
   }
+  // основа: больше контраста и мелкой крошки
   for(let y = 0; y < 16; y++) for(let x = 0; x < 16; x++){
-    let g = 100 + v[y*16+x] * 72; if(r() < 0.06) g *= 0.8;
-    c.fillStyle = C(g, g, g*1.02); c.fillRect(x, y, 1, 1);
+    let g = 100 + v[y*16+x] * 68;
+    const n = r();
+    if(n < 0.12) g *= 0.82;
+    else if(n > 0.9) g *= 1.14;
+    c.fillStyle = C(g, g, g*1.03); c.fillRect(x, y, 1, 1);
+  }
+  // трещины с подсвеченным краем
+  for(let i = 0; i < 6; i++){
+    let x = (r()*16)|0, y = (r()*16)|0;
+    const len = 3 + ((r()*5)|0);
+    for(let k = 0; k < len; k++){
+      const g = 58 + r()*22;
+      c.fillStyle = C(g, g, g*1.03); c.fillRect(x, y, 1, 1);
+      if(r() < 0.4){
+        const g2 = 142 + r()*36;
+        c.fillStyle = C(g2, g2, g2*1.04); c.fillRect((x + 1) & 15, y, 1, 1);
+      }
+      x = (x + (r() < 0.3 ? 1 : r() < 0.5 ? 15 : 0)) & 15;
+      y = (y + 1) & 15;
+    }
+  }
+  // редкие светлые вкрапления
+  for(let i = 0; i < 12; i++){
+    const x = (r()*16)|0, y = (r()*16)|0, g = 162 + r()*30;
+    c.fillStyle = C(g, g, g*1.04); c.fillRect(x, y, 1, 1);
   }
 }
 
@@ -65,7 +90,7 @@ genTile(T.grass_side, c => {
     const v = 0.5 + r()*0.15; c.fillStyle = C(80*v, 120*v, 45*v); c.fillRect(x, d, 1, 1);
   }
 });
-genTile(T.stone, c => grayTile(c, lcg(44), 77));
+genTile(T.stone, c => drawStone(c, lcg(44)));
 genTile(T.sand, c => { const r = lcg(55); fillNoise(c, r, [221,205,159], 0.85, 0.2, (x,y,v) => { if(r() < 0.08) v *= 0.85; return v; }); });
 genTile(T.log_side, c => {
   const r = lcg(66); const col = [];

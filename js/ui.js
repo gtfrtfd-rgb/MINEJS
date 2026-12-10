@@ -2,6 +2,9 @@ import { DEFS, T, GRASS, DIRT, STONE, COBBLE, PLANKS, LOG, LEAVES, SAND, GRAVEL,
 import { shadeTile } from './atlas.js';
 import { renderer, setHandBlock } from './scene.js';
 import { initAudio } from './audio.js';
+import { settings } from './config.js';
+import { player } from './player.js';
+import { scanArea } from './streaming.js';
 
 /* Изометрическая иконка блока */
 function blockIcon(id, size = 48){
@@ -70,8 +73,54 @@ export function toggleInv(force){
 
 /* Меню / пауза */
 const menuEl = document.getElementById('menu');
+const mainPanel = document.getElementById('menu-main');
+const settingsPanel = document.getElementById('menu-settings');
+const titleEl = document.getElementById('titletext');
+const subtitleEl = document.getElementById('subtitle');
+const splashEl = document.getElementById('splash');
+const playBtn = document.getElementById('playbtn');
+const rangeEl = document.getElementById('rd-range');
+const rdValueEl = document.getElementById('rd-value');
+
+const SPLASHES = ['Бесконечный мир!', 'Кубики!', '100% JavaScript!', 'Осторожно, вода!',
+  'Теперь со звуком шагов!', 'Смотри, горизонт!'];
+const RD_KEY = 'minejs.rd';
+/* Дальность прорисовки хранится между запусками */
+try {
+  const saved = parseInt(localStorage.getItem(RD_KEY), 10);
+  if(Number.isFinite(saved)) settings.RD = Math.max(settings.RD_MIN, Math.min(settings.RD_MAX, saved));
+} catch { /* localStorage может быть недоступен */ }
+
+rangeEl.min = settings.RD_MIN;
+rangeEl.max = settings.RD_MAX;
+rangeEl.value = settings.RD;
+rdValueEl.textContent = settings.RD;
+
 menuEl.style.backgroundImage = `url(${shadeTile(T.dirt, 0.32).toDataURL()})`;
 export let playing = false;
+export let settingsOpen = false;
+
+function setSettingsOpen(open){
+  settingsOpen = open;
+  mainPanel.style.display = open ? 'none' : 'flex';
+  settingsPanel.style.display = open ? 'flex' : 'none';
+  if(open){
+    rangeEl.value = settings.RD;
+    rdValueEl.textContent = settings.RD;
+    rangeEl.focus();
+  }
+}
+export function closeSettings(){ if(settingsOpen) setSettingsOpen(false); }
+
+document.getElementById('settingsbtn').addEventListener('click', () => setSettingsOpen(true));
+document.getElementById('settingsback').addEventListener('click', () => setSettingsOpen(false));
+rangeEl.addEventListener('input', () => {
+  const v = Math.max(settings.RD_MIN, Math.min(settings.RD_MAX, parseInt(rangeEl.value, 10) || settings.RD));
+  settings.RD = v;
+  rdValueEl.textContent = v;
+  try { localStorage.setItem(RD_KEY, String(v)); } catch { /* ignore */ }
+  scanArea(player.pos.x, player.pos.z); // сразу применяем новую дальность
+});
 
 /* Захват курсора не должен ронять игру: при отказе возвращаем меню паузы */
 function lockFailed(){
@@ -87,23 +136,36 @@ export function requestLock(){
 }
 
 export function showMenu(pause){
-  menuEl.style.display = 'flex';
-  document.getElementById('title').firstChild.textContent = pause ? 'ПАУЗА' : 'MINEJS';
-  document.getElementById('playbtn').textContent = pause ? 'Продолжить' : 'Играть';
+  menuEl.style.display = 'grid';
+  menuEl.classList.toggle('paused', pause);
+  titleEl.textContent = pause ? 'ПАУЗА' : 'MINEJS';
+  subtitleEl.textContent = pause ? 'Игра приостановлена' : 'Клон Minecraft на чистом JavaScript + Three.js';
+  playBtn.textContent = pause ? 'Продолжить' : 'Играть';
+  splashEl.textContent = SPLASHES[(Math.random() * SPLASHES.length) | 0];
+  setSettingsOpen(false);
   document.getElementById('cross').style.display = 'none';
   hotbarEl.style.display = 'none';
 }
-document.getElementById('playbtn').addEventListener('click', () => {
+playBtn.addEventListener('click', () => {
   initAudio(); playing = true; menuEl.style.display = 'none';
+  setSettingsOpen(false);
   requestLock();
 });
+/* Продолжить игру из паузы (ESC или кнопка) */
+export function resume(){
+  if(settingsOpen){ setSettingsOpen(false); return; }
+  if(!playing) return;
+  initAudio();
+  menuEl.style.display = 'none';
+  requestLock();
+}
 
 /* Реакция на захват/освобождение курсора.
    Исправлено: хотбар раньше никогда не показывался (display:none навсегда). */
 export function onLockChange(locked){
   document.getElementById('cross').style.display = locked ? 'block' : 'none';
   hotbarEl.style.display = (locked || invOpen) ? 'flex' : 'none';
-  if(locked) menuEl.style.display = 'none';
+  if(locked){ menuEl.style.display = 'none'; setSettingsOpen(false); }
   else if(playing && !invOpen) showMenu(true);
 }
 

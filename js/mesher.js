@@ -70,7 +70,7 @@ export function buildChunkMesh(c){
         const nx = wx+F.dir[0], ny = y+F.dir[1], nz = wz+F.dir[2];
         const nid = getW(nx, ny, nz);
         if(DEFS[nid].opaque) continue;
-        let y0 = 0, y1 = hTop, wave = 0;
+        let y0 = 0, y1 = hTop, waveTop = 0, waveBot = 0;
         if(nid === WATER){
           if(F.dir[1] !== 0) continue; // верх/низ между водой не рисуем
           // боковая грань между уровнями: рисуем только выступающую часть (не было — дырки)
@@ -78,8 +78,11 @@ export function buildChunkMesh(c){
           const nTop = getW(nx, ny+1, nz) === WATER ? 1 : 0.1 + nL*0.1;
           if(nTop >= hTop - 1e-4) continue;
           y0 = nTop; y1 = hTop;
-        } else if(F.dir[1] >= 0){
-          wave = waveOn;
+          // края боковой грани должны волноваться вместе с верхними гранями обоих уровней
+          waveTop = waveOn;
+          waveBot = getW(nx, ny+1, nz) === AIR ? 1 : 0;
+        } else {
+          waveTop = waveOn;
         }
         const [u0, v0] = tileRect(T.water);
         const sh = F.dir[1] > 0 ? 1 : F.dir[1] < 0 ? 0.6 : (F.dir[2] !== 0 ? 0.85 : 0.75);
@@ -90,7 +93,7 @@ export function buildChunkMesh(c){
           wpos.push(x + cn.pos[0], y + (top ? y1 : y0), z + cn.pos[2]);
           wuv.push(u0 + cn.uv[0]*span, v0 + cn.uv[1]*span);
           wcol.push(b, b, b);
-          wwave.push(top ? wave : 0);
+          wwave.push(top ? waveTop : waveBot);
         }
         widx.push(vi, vi+1, vi+2, vi+2, vi+1, vi+3);
       }

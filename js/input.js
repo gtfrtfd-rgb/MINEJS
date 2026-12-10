@@ -2,26 +2,25 @@ import { renderer } from './scene.js';
 import * as ui from './ui.js';
 import { player } from './player.js';
 import { tryBreak, tryPlace } from './actions.js';
-import { settings } from './config.js';
-import { scanArea } from './streaming.js';
 
 export const keys = {};
 export let locked = false;
 export const act = { breaking: false, placing: false, lastAct: 0 };
 
 addEventListener('keydown', e => {
-  if(e.code === 'Space') e.preventDefault();
+  // в игре не даём стрелкам/пробелу прокручивать страницу; в меню они нужны слайдеру и кнопкам
+  if(locked && (e.code === 'Space' || e.code.startsWith('Arrow'))) e.preventDefault();
   if(e.repeat) return;
   keys[e.code] = true;
+  if(e.code === 'Escape' && ui.settingsOpen){ ui.closeSettings(); return; }
   if(!ui.playing) return;
   // в паузе и меню горячие клавиши игры не работают
   if(e.code === 'KeyE' && (locked || ui.invOpen)){ ui.toggleInv(); return; }
   if(e.code === 'Escape' && ui.invOpen){ ui.toggleInv(false); return; }
+  if(e.code === 'Escape' && !locked){ ui.resume(); return; }
   if(!locked) return;
   if(e.code === 'KeyF'){ player.flying = !player.flying; player.vel.y = 0; }
   if(e.code === 'F3'){ e.preventDefault(); ui.toggleDebug(); }
-  if(e.code === 'BracketLeft'){ settings.RD = Math.max(settings.RD_MIN, settings.RD - 1); scanArea(player.pos.x, player.pos.z); }
-  if(e.code === 'BracketRight'){ settings.RD = Math.min(settings.RD_MAX, settings.RD + 1); scanArea(player.pos.x, player.pos.z); }
   if(/^Digit[1-9]$/.test(e.code)) ui.selectSlot(+e.code[5] - 1);
 });
 addEventListener('keyup', e => keys[e.code] = false);

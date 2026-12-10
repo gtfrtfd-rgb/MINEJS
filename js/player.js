@@ -8,7 +8,7 @@ export const PW = 0.3, PH = 1.8, EYE = 1.62;
 export const player = {
   pos: new THREE.Vector3(), vel: new THREE.Vector3(),
   yaw: 0, pitch: 0, onGround: false, inWater: false, headWater: false, flying: false,
-  swing: 0, bobT: 0, bobA: 0
+  swing: 0, bobT: 0, bobA: 0, stepDist: 0
 };
 const solid = id => DEFS[id].solid;
 
@@ -36,7 +36,8 @@ export function physics(dt, keys, active){
   const p = player, v = p.vel;
   const inW = p.inWater;
 
-  const mf = (K.KeyW ? 1 : 0) - (K.KeyS ? 1 : 0), mr = (K.KeyD ? 1 : 0) - (K.KeyA ? 1 : 0);
+  const mf = ((K.KeyW || K.ArrowUp) ? 1 : 0) - ((K.KeyS || K.ArrowDown) ? 1 : 0);
+  const mr = ((K.KeyD || K.ArrowRight) ? 1 : 0) - ((K.KeyA || K.ArrowLeft) ? 1 : 0);
   const sprint = (K.ShiftLeft || K.ShiftRight) && mf > 0 && !inW;
   let wx = 0, wz = 0;
   if(mf || mr){
@@ -90,8 +91,18 @@ export function physics(dt, keys, active){
   p.headWater = getBlock(bx, Math.floor(p.y + EYE), bz) === WATER;
   if(!wasIn && p.inWater && Math.abs(v.y) > 5) sfx('splash', WATER);
 
-  // покачивание: амплитуда плавно гаснет при остановке (раньше камера «застревала» со смещением)
+  // шаги: звук через каждые ~1.6 блока пути по материалу под ногами
   const hs = Math.hypot(v.x, v.z);
+  if(p.onGround && !inW && !p.flying && hs > 0.6){
+    p.stepDist += hs * dt;
+    if(p.stepDist > 1.6){
+      p.stepDist = 0;
+      const ground = getBlock(bx, by - 1, bz);
+      if(DEFS[ground].solid) sfx('step', ground);
+    }
+  } else p.stepDist = 0;
+
+  // покачивание: амплитуда плавно гаснет при остановке (раньше камера «застревала» со смещением)
   const wantBob = p.onGround && hs > 0.5 ? 1 : 0;
   p.bobA += (wantBob - p.bobA) * Math.min(1, dt*8);
   if(wantBob) p.bobT += dt * hs * 1.7;

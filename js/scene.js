@@ -25,7 +25,7 @@ export const uTime = { value: 0 };
 
 export const matOpaque = new THREE.MeshBasicMaterial({ map: atlasTex, vertexColors: true, alphaTest: 0.5 });
 export const matWater = new THREE.MeshBasicMaterial({ map: atlasTex, vertexColors: true,
-  transparent: true, depthWrite: false, side: THREE.DoubleSide });
+  transparent: true, depthWrite: true, side: THREE.DoubleSide });
 
 /* Вода: волны + лёгкое мерцание яркости (без UV-сдвига, чтобы не цеплять соседние тайлы атласа) */
 matWater.onBeforeCompile = sh => {

@@ -20,7 +20,7 @@ const F = { [STONE]:340, [COBBLE]:340, [BEDROCK]:260, [DIRT]:700, [GRASS]:760, [
 export function sfx(kind, id){
   if(!AC) return;
   const t = AC.currentTime;
-  const dur = kind === 'splash' ? 0.3 : kind === 'dig' ? 0.12 : 0.07;
+  const dur = kind === 'splash' ? 0.3 : kind === 'dig' ? 0.12 : kind === 'step' ? 0.1 : 0.07;
   const src = AC.createBufferSource(); src.buffer = noiseBuf;
   src.playbackRate.value = 0.9 + Math.random() * 0.2; // вариативность повторов
   const f = AC.createBiquadFilter();
@@ -28,9 +28,10 @@ export function sfx(kind, id){
   const base = (F[id] || 800) * (0.85 + Math.random() * 0.3) * (kind === 'place' ? 1.35 : 1);
   f.frequency.setValueAtTime(base, t);
   if(kind === 'dig') f.frequency.exponentialRampToValueAtTime(base * 0.55, t + dur);
-  f.Q.value = kind === 'splash' ? 1.2 : 0.8;
+  if(kind === 'step') f.frequency.exponentialRampToValueAtTime(base * 0.7, t + dur);
+  f.Q.value = kind === 'splash' ? 1.2 : kind === 'step' ? 1 : 0.8;
   const g = AC.createGain();
-  g.gain.setValueAtTime(kind === 'splash' ? 0.35 : 0.3, t);
+  g.gain.setValueAtTime(kind === 'splash' ? 0.35 : kind === 'step' ? 0.2 : 0.3, t);
   g.gain.exponentialRampToValueAtTime(0.001, t + dur);
   src.connect(f); f.connect(g); g.connect(master);
   src.start(t); src.stop(t + dur + 0.02);
