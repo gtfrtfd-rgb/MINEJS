@@ -39,8 +39,8 @@ cursor:pointer; display:flex; align-items:center; justify-content:center; }
 justify-content:center; image-rendering:pixelated; background-size:64px 64px; }
 #title { font-size:30px; color:#fff; text-shadow:4px 4px #1c1c1c; letter-spacing:2px; position:relative; }
 #subtitle { margin-top:12px; font-size:9px; color:#c9c9c9; text-shadow:2px 2px #000; }
-#splash { position:absolute; right:-70px; top:26px; transform:rotate(-14deg); color:#ffff55; font-size:10px;
-text-shadow:2px 2px #3f3f00; animation:pulse 1s infinite; }
+#splash { position:absolute; left:100%; top:10px; margin-left:12px; white-space:nowrap; transform:rotate(-14deg);
+color:#ffff55; font-size:10px; text-shadow:2px 2px #3f3f00; animation:pulse 1s infinite; }
 @keyframes pulse { 0%,100%{transform:rotate(-14deg) scale(1)} 50%{transform:rotate(-14deg) scale(1.09)} }
 .mcbtn { margin-top:26px; font-family:inherit; font-size:12px; color:#fff; text-shadow:2px 2px #3f3f3f;
 background:#6f6f6f; border:3px solid; border-color:#a8a8a8 #414141 #414141 #a8a8a8;
@@ -49,5 +49,4 @@ padding:12px 46px; cursor:pointer; }
 #controls { margin-top:26px; font-size:8px; color:#d8d8d8; text-shadow:1px 1px #000; line-height:20px;
 background:rgba(0,0,0,.35); padding:14px 20px; border:2px solid rgba(255,255,255,.15); }
 #controls b { color:#ffff88; }
-#ver { position:fixed; left:10px; bottom:8px; font-size:8px; color:#aaa; text-shadow:1px 1px #000; z-index:31; }
 #cred { position:fixed; right:10px; bottom:8px; font-size:8px; color:#aaa; text-shadow:1px 1px #000; z-index:31; }

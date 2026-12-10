@@ -61,7 +61,7 @@ export function toggleInv(force){
   invEl.style.display = open ? 'block' : 'none';
   if(open) document.exitPointerLock();
   else {
-    renderer.domElement.requestPointerLock();
+    requestLock();
     setTimeout(() => {
       if(document.pointerLockElement !== renderer.domElement && playing && !invOpen) showMenu(true);
     }, 250);
@@ -73,6 +73,19 @@ const menuEl = document.getElementById('menu');
 menuEl.style.backgroundImage = `url(${shadeTile(T.dirt, 0.32).toDataURL()})`;
 export let playing = false;
 
+/* Захват курсора не должен ронять игру: при отказе возвращаем меню паузы */
+function lockFailed(){
+  if(playing && !invOpen && document.pointerLockElement !== renderer.domElement) showMenu(true);
+}
+export function requestLock(){
+  try {
+    const req = renderer.domElement.requestPointerLock();
+    if(req && typeof req.catch === 'function') req.catch(lockFailed);
+  } catch {
+    lockFailed();
+  }
+}
+
 export function showMenu(pause){
   menuEl.style.display = 'flex';
   document.getElementById('title').firstChild.textContent = pause ? 'ПАУЗА' : 'MINEJS';
@@ -82,7 +95,7 @@ export function showMenu(pause){
 }
 document.getElementById('playbtn').addEventListener('click', () => {
   initAudio(); playing = true; menuEl.style.display = 'none';
-  renderer.domElement.requestPointerLock();
+  requestLock();
 });
 
 /* Реакция на захват/освобождение курсора.

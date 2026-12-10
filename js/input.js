@@ -14,9 +14,11 @@ addEventListener('keydown', e => {
   if(e.repeat) return;
   keys[e.code] = true;
   if(!ui.playing) return;
+  // в паузе и меню горячие клавиши игры не работают
+  if(e.code === 'KeyE' && (locked || ui.invOpen)){ ui.toggleInv(); return; }
+  if(e.code === 'Escape' && ui.invOpen){ ui.toggleInv(false); return; }
+  if(!locked) return;
   if(e.code === 'KeyF'){ player.flying = !player.flying; player.vel.y = 0; }
-  if(e.code === 'KeyE') ui.toggleInv();
-  if(e.code === 'Escape' && ui.invOpen) ui.toggleInv(false);
   if(e.code === 'F3'){ e.preventDefault(); ui.toggleDebug(); }
   if(e.code === 'BracketLeft'){ settings.RD = Math.max(settings.RD_MIN, settings.RD - 1); scanArea(player.pos.x, player.pos.z); }
   if(e.code === 'BracketRight'){ settings.RD = Math.min(settings.RD_MAX, settings.RD + 1); scanArea(player.pos.x, player.pos.z); }
@@ -50,8 +52,11 @@ addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('pointerlockchange', () => {
   locked = document.pointerLockElement === renderer.domElement;
   ui.onLockChange(locked);
-  if(!locked) act.breaking = act.placing = false;
+  if(!locked){
+    act.breaking = act.placing = false;
+    for(const k in keys) delete keys[k];
+  }
 });
 renderer.domElement.addEventListener('click', () => {
-  if(ui.playing && !locked && !ui.invOpen) renderer.domElement.requestPointerLock();
+  if(ui.playing && !locked && !ui.invOpen) ui.requestLock();
 });

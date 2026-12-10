@@ -4,7 +4,7 @@ import { T } from './blocks.js';
 /* Процедурный атлас 4×4 тайла по 16px */
 const atlas = document.createElement('canvas');
 atlas.width = atlas.height = 64;
-const actx = atlas.getContext('2d');
+const actx = atlas.getContext('2d', { willReadFrequently: true });
 export const tileAvg = [];
 
 function lcg(seed){
@@ -20,14 +20,20 @@ function genTile(i, fn){
 }
 function fillNoise(c, r, base, vmin, vspan, extra){
   for(let y = 0; y < 16; y++) for(let x = 0; x < 16; x++){
-    let v = vmin + r() * vspan; if(extra) v = extra(x, y, v) || v;
+    let v = vmin + r() * vspan;
+    if(extra){
+      const e = extra(x, y, v);
+      if(e === null) continue; // пиксель уже нарисован в extra
+      v = e;
+    }
     c.fillStyle = C(base[0]*v, base[1]*v, base[2]*v); c.fillRect(x, y, 1, 1);
   }
 }
 function drawDirt(c, r){
   fillNoise(c, r, [134,96,67], 0.7, 0.45, (x, y, v) => {
     if(r() < 0.10) v *= 0.72;
-    if(r() < 0.05){ c.fillStyle = C(148*v, 140*v, 132*v); c.fillRect(x, y, 1, 1); }
+    if(r() < 0.05){ c.fillStyle = C(148*v, 140*v, 132*v); c.fillRect(x, y, 1, 1); return null; }
+    return v;
   });
 }
 function grayTile(c, r, seed){
@@ -49,7 +55,7 @@ function grayTile(c, r, seed){
   }
 }
 
-genTile(T.grass_top, c => { const r = lcg(11); fillNoise(c, r, [110,178,66], 0.78, 0.4, (x,y,v) => { if(r() < 0.12) v *= 0.78; }); });
+genTile(T.grass_top, c => { const r = lcg(11); fillNoise(c, r, [110,178,66], 0.78, 0.4, (x,y,v) => { if(r() < 0.12) v *= 0.78; return v; }); });
 genTile(T.dirt, c => drawDirt(c, lcg(22)));
 genTile(T.grass_side, c => {
   const r = lcg(33); drawDirt(c, r);
@@ -60,7 +66,7 @@ genTile(T.grass_side, c => {
   }
 });
 genTile(T.stone, c => grayTile(c, lcg(44), 77));
-genTile(T.sand, c => { const r = lcg(55); fillNoise(c, r, [221,205,159], 0.85, 0.2, (x,y,v) => { if(r() < 0.08) v *= 0.85; }); });
+genTile(T.sand, c => { const r = lcg(55); fillNoise(c, r, [221,205,159], 0.85, 0.2, (x,y,v) => { if(r() < 0.08) v *= 0.85; return v; }); });
 genTile(T.log_side, c => {
   const r = lcg(66); const col = [];
   for(let x = 0; x < 16; x++) col.push(0.75 + r()*0.4);

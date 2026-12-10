@@ -58,8 +58,8 @@ function genChunk(cx, cz){
     const wx = ox + lx, wz = oz + lz;
     const h = terrainHeight(wx, wz);
     let surf, under;
-    if(h <= SEA + 1){ surf = SAND; under = SAND; }
-    else if(h < SEA - 9){ surf = noise2(wx*0.03 + 55, wz*0.03 - 77) > 0.15 ? SAND : GRAVEL; under = STONE; }
+    if(h < SEA - 9){ surf = noise2(wx*0.03 + 55, wz*0.03 - 77) > 0.15 ? SAND : GRAVEL; under = STONE; }
+    else if(h <= SEA + 1){ surf = SAND; under = SAND; }
     else if(h >= 64){ surf = SNOW; under = STONE; }
     else if(h >= 56){ surf = STONE; under = STONE; }
     else { surf = GRASS; under = DIRT; }
